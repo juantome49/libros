@@ -9,10 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Lora:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     <style>
         :root {
-            --book-width: 380px;
-            --book-height: 520px;
+            --book-width: 420px;
+            --book-height: 580px;
             --page-color: #fdfbf7;
-            --cover-color: #8b4513;
+            --spine-width: 40px;
         }
 
         body {
@@ -22,69 +22,109 @@
             overflow-x: hidden;
         }
 
-        /* 3D Book Styles */
-        .book-scene {
-            perspective: 1800px;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px;
-        }
-
+        /* LIBRO ABIERTO - DOS PÁGINAS VISIBLES */
         .book-container {
             position: relative;
-            width: calc(var(--book-width) * 2);
+            width: calc(var(--book-width) * 2 + var(--spine-width));
             height: var(--book-height);
-            transform-style: preserve-3d;
             margin: 0 auto;
+            perspective: 2000px;
+            filter: drop-shadow(0 20px 50px rgba(0,0,0,0.4));
         }
 
-        .book {
+        .book-open {
             width: 100%;
+            height: 100%;
+            display: flex;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* Lomo del libro */
+        .book-spine {
+            width: var(--spine-width);
+            height: 100%;
+            background: linear-gradient(to right, 
+                #1a0f08 0%, 
+                #3d2314 20%, 
+                #2c1810 50%, 
+                #3d2314 80%, 
+                #1a0f08 100%
+            );
+            position: relative;
+            box-shadow: 
+                inset 5px 0 10px rgba(0,0,0,0.5),
+                inset -5px 0 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .spine-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            color: #ffd700;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            opacity: 0.9;
+        }
+
+        /* Páginas izquierda y derecha */
+        .page-spread {
+            width: var(--book-width);
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.5s;
-            transform: translateX(-25%);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .page {
-            width: var(--book-width);
-            height: var(--book-height);
-            position: absolute;
-            top: 0;
-            right: 0;
+        .page-left {
+            transform-origin: right center;
+        }
+
+        .page-right {
             transform-origin: left center;
-            transform-style: preserve-3d;
-            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
-            cursor: pointer;
         }
 
+        .page-spread.flipped-left {
+            transform: rotateY(-180deg);
+        }
+
+        .page-spread.flipped-right {
+            transform: rotateY(180deg);
+        }
+
+        /* Caras de las páginas */
         .page-face {
             position: absolute;
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
-            padding: 40px;
             overflow: hidden;
-            border-radius: 0 5px 5px 0;
         }
 
-        /* EFECTOS DE PAPEL PREMIUM */
+        .page-front {
+            z-index: 2;
+        }
+
+        .page-back {
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+
+        /* EFECTO PAPEL PREMIUM */
         .paper-effect {
             background-color: var(--page-color);
             background-image: 
-                /* Textura de fibra de papel */
-                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E"),
-                /* Sutiles manchas de envejecimiento */
-                radial-gradient(ellipse at 20% 30%, rgba(139, 69, 19, 0.03) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 70%, rgba(160, 82, 45, 0.02) 0%, transparent 40%),
-                /* Degradado de luz suave */
-                linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(245,245,220,0.1) 100%);
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse at 30% 20%, rgba(139, 69, 19, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(160, 82, 45, 0.03) 0%, transparent 40%);
             box-shadow: 
-                inset 0 0 60px rgba(139, 69, 19, 0.1),
-                inset 0 0 20px rgba(0,0,0,0.05);
+                inset 0 0 80px rgba(139, 69, 19, 0.08),
+                inset 0 0 30px rgba(0,0,0,0.03);
             position: relative;
         }
 
@@ -99,55 +139,74 @@
                 0deg,
                 transparent,
                 transparent 24px,
-                rgba(139, 69, 19, 0.03) 25px
+                rgba(139, 69, 19, 0.02) 25px
             );
             pointer-events: none;
         }
 
-        .paper-effect::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
+        /* Curvatura de página cerca del lomo */
+        .page-curve-left {
+            background: linear-gradient(to right, 
+                rgba(139, 69, 19, 0.15) 0%, 
+                rgba(139, 69, 19, 0.05) 8%, 
+                transparent 15%
+            );
+        }
+
+        .page-curve-right {
+            background: linear-gradient(to left, 
+                rgba(139, 69, 19, 0.15) 0%, 
+                rgba(139, 69, 19, 0.05) 8%, 
+                transparent 15%
+            );
+        }
+
+        /* Contenido de página */
+        .page-content {
+            padding: 50px 45px;
             height: 100%;
-            background: linear-gradient(to right, rgba(139, 69, 19, 0.1) 0%, transparent 5%, transparent 95%, rgba(139, 69, 19, 0.05) 100%);
-            pointer-events: none;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.9;
+            color: #2c3e50;
+            text-align: justify;
+            hyphens: auto;
         }
 
-        .page-front {
-            z-index: 2;
-            background: linear-gradient(to right, #e8e4dc 0%, var(--page-color) 4%, var(--page-color) 100%);
+        .page-left .page-content {
+            padding-right: 35px;
         }
 
-        .page-back {
-            transform: rotateY(180deg);
-            z-index: 1;
-            background: linear-gradient(to left, #e8e4dc 0%, var(--page-color) 4%, var(--page-color) 100%);
+        .page-right .page-content {
+            padding-left: 35px;
         }
 
-        .page.flipped {
-            transform: rotateY(-180deg);
+        /* Números de página */
+        .page-number {
+            position: absolute;
+            bottom: 30px;
+            font-size: 12px;
+            color: #8b4513;
+            font-family: 'Cinzel', serif;
+            opacity: 0.6;
         }
 
-        /* COVER STYLES - SIN CUADRICULAS */
-        .cover-front, .cover-back {
-            background: linear-gradient(135deg, #2c1810 0%, #4a2c17 50%, #2c1810 100%);
-            color: #ffd700;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            border: 2px solid #1a0f08;
-            box-shadow: 
-                inset 0 0 100px rgba(0,0,0,0.5),
-                0 0 20px rgba(0,0,0,0.3);
+        .page-left .page-number {
+            right: 40px;
+        }
+
+        .page-right .page-number {
+            left: 40px;
+        }
+
+        /* TAPAS */
+        .cover-page {
+            background: linear-gradient(135deg, #2c1810 0%, #3d2314 50%, #2c1810 100%);
             position: relative;
             overflow: hidden;
         }
 
-        .cover-front::before, .cover-back::before {
+        .cover-page::before {
             content: '';
             position: absolute;
             top: 0;
@@ -155,21 +214,17 @@
             right: 0;
             bottom: 0;
             background: 
-                /* Textura de cuero fino */
-                url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='leather'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23d4a574' surfaceScale='2'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23leather)' opacity='0.3'/%3E%3C/svg%3E"),
-                /* Degradado de brillo */
-                radial-gradient(ellipse at 30% 20%, rgba(255,215,0,0.1) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(0,0,0,0.3) 0%, transparent 50%);
-            pointer-events: none;
+                url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='leather'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23d4a574' surfaceScale='2'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23leather)' opacity='0.25'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse at 30% 20%, rgba(255,215,0,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(0,0,0,0.4) 0%, transparent 50%);
         }
 
-        /* Bordes decorativos de tapa */
         .cover-border {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            bottom: 20px;
+            top: 25px;
+            left: 25px;
+            right: 25px;
+            bottom: 25px;
             border: 2px solid rgba(255,215,0,0.3);
             pointer-events: none;
         }
@@ -177,11 +232,25 @@
         .cover-border::before {
             content: '';
             position: absolute;
-            top: 5px;
-            left: 5px;
-            right: 5px;
-            bottom: 5px;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
             border: 1px solid rgba(255,215,0,0.15);
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            color: #ffd700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.9);
         }
 
         .cover-image {
@@ -200,99 +269,73 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.5) 100%);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.6) 100%);
             z-index: 1;
         }
 
-        .cover-content {
-            position: relative;
-            z-index: 2;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
-            padding: 20px;
-        }
-
-        .cover-spine {
+        /* Controles de navegación */
+        .nav-controls {
             position: absolute;
-            left: 0;
-            width: 40px;
-            height: 100%;
-            background: linear-gradient(to right, #1a0f08, #3d2314 40%, #2c1810);
-            transform: rotateY(-90deg) translateX(-20px);
-            transform-origin: left;
-            box-shadow: inset -5px 0 10px rgba(0,0,0,0.5);
-        }
-
-        /* EFECTOS DE HOJAS CAÍDAS */
-        .falling-leaves {
-            position: fixed;
-            top: 0;
-            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
             width: 100%;
-            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 -60px;
             pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
+            z-index: 100;
         }
 
-        .leaf {
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            pointer-events: all;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 -25px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Sombras 3D */
+        .shadow-left {
             position: absolute;
-            width: 30px;
-            height: 30px;
-            background-size: contain;
-            background-repeat: no-repeat;
-            opacity: 0.6;
-            animation: fall linear infinite;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            background: linear-gradient(to right, rgba(0,0,0,0.3), transparent);
+            pointer-events: none;
+            z-index: 5;
         }
 
-        @keyframes fall {
-            0% {
-                transform: translateY(-100px) rotate(0deg) translateX(0px);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.6;
-            }
-            90% {
-                opacity: 0.6;
-            }
-            100% {
-                transform: translateY(100vh) rotate(720deg) translateX(100px);
-                opacity: 0;
-            }
-        }
-
-        /* Page Content Styling */
-        .page-content {
-            font-size: 15px;
-            line-height: 1.9;
-            color: #2c3e50;
-            height: 100%;
-            overflow-y: auto;
-            word-wrap: break-word;
-            text-align: justify;
-            hyphens: auto;
-        }
-
-        .page-image {
-            max-width: 100%;
-            height: auto;
-            margin: 20px 0;
-            border-radius: 4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            border: 1px solid rgba(139, 69, 19, 0.2);
-        }
-
-        .page-number {
+        .shadow-right {
             position: absolute;
-            bottom: 25px;
-            font-size: 12px;
-            color: #8b4513;
-            font-family: 'Cinzel', serif;
-            opacity: 0.7;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            background: linear-gradient(to left, rgba(0,0,0,0.3), transparent);
+            pointer-events: none;
+            z-index: 5;
         }
-
-        .page-front .page-number { right: 35px; }
-        .page-back .page-number { left: 35px; }
 
         /* Editor Styles */
         .editor-panel {
@@ -302,21 +345,6 @@
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
         }
 
-        .tool-btn {
-            transition: all 0.3s;
-        }
-
-        .tool-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .tool-btn.active {
-            background: #2a5298;
-            color: white;
-        }
-
-        /* Image Upload Styles */
         .image-upload-area {
             border: 2px dashed #cbd5e1;
             border-radius: 12px;
@@ -344,50 +372,42 @@
             margin-top: 10px;
         }
 
-        /* Animations */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) translateX(-25%); }
-            50% { transform: translateY(-10px) translateX(-25%); }
+        /* Efecto hojas */
+        .falling-leaves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
         }
 
-        .floating {
-            animation: float 3s ease-in-out infinite;
+        .leaf {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.6;
+            animation: fall linear infinite;
         }
 
-        @keyframes glow {
-            0%, 100% { box-shadow: 0 0 20px rgba(255,215,0,0.3); }
-            50% { box-shadow: 0 0 40px rgba(255,215,0,0.6); }
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg) translateX(0px);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(100vh) rotate(720deg) translateX(100px);
+                opacity: 0;
+            }
         }
 
-        .glow-effect {
-            animation: glow 2s ease-in-out infinite;
-        }
-
-        /* QR Modal */
-        .modal-overlay {
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(5px);
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-
-        /* Fuentes disponibles */
+        /* Fuentes */
         .font-crimson { font-family: 'Crimson Text', serif; }
         .font-playfair { font-family: 'Playfair Display', serif; }
         .font-merriweather { font-family: 'Merriweather', serif; }
@@ -398,43 +418,39 @@
         .font-spectral { font-family: 'Spectral', serif; }
 
         /* Responsive */
-        @media (max-width: 1024px) {
+        @media (max-width: 1200px) {
             :root {
-                --book-width: 300px;
-                --book-height: 420px;
+                --book-width: 320px;
+                --book-height: 450px;
             }
         }
 
         @media (max-width: 768px) {
             :root {
-                --book-width: 250px;
-                --book-height: 350px;
-            }
-            .page-face {
-                padding: 20px;
+                --book-width: 260px;
+                --book-height: 380px;
             }
             .page-content {
+                padding: 30px 25px;
                 font-size: 13px;
+            }
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                margin: 0 -15px;
             }
         }
 
-        .hidden-file-input {
-            display: none;
-        }
+        .hidden-file-input { display: none; }
 
-        /* Vista de solo lectura (compartir) */
+        /* Modo lector */
         .reader-mode {
-            background: linear-gradient(135deg, #2c1810 0%, #1a0f08 100%);
+            background: linear-gradient(135deg, #1a0f08 0%, #2c1810 100%);
         }
 
         .reader-mode .editor-panel,
         .reader-mode header {
             display: none !important;
-        }
-
-        .reader-mode .book-scene {
-            height: 100vh;
-            padding: 20px;
         }
 
         .reader-controls {
@@ -468,7 +484,6 @@
             transform: scale(1.05);
         }
 
-        /* Selector de color de papel */
         .paper-color-option {
             width: 40px;
             height: 40px;
@@ -479,19 +494,27 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
-        .paper-color-option:hover {
-            transform: scale(1.1);
-        }
-
+        .paper-color-option:hover { transform: scale(1.1); }
         .paper-color-option.active {
             border-color: #3b82f6;
             transform: scale(1.15);
+        }
+
+        /* Indicador de progreso */
+        .progress-indicator {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            opacity: 0.8;
         }
     </style>
 </head>
 <body class="text-gray-800">
 
-    <!-- Efecto de hojas cayendo -->
     <div class="falling-leaves" id="leavesContainer"></div>
 
     <!-- Header -->
@@ -510,10 +533,7 @@
                     <span id="soundIcon">🔊</span>
                     <span class="hidden sm:inline">Sonido</span>
                 </button>
-                <button onclick="showQR()" class="px-6 py-2 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold hover:shadow-lg hover:scale-105 transition flex items-center gap-2 glow-effect">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
+                <button onclick="showQR()" class="px-6 py-2 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold hover:shadow-lg hover:scale-105 transition flex items-center gap-2">
                     Generar QR
                 </button>
             </div>
@@ -524,28 +544,26 @@
         
         <!-- Editor Panel -->
         <div class="lg:col-span-4 space-y-6" id="editorPanel">
-            <div class="editor-panel p-6 space-y-6">
-                <h2 class="text-2xl font-bold text-gray-800 font-['Cinzel'] border-b pb-3">✍️ Editor de Libro</h2>
+            <div class="editor-panel p-6 space-y-6 max-h-[90vh] overflow-y-auto">
+                <h2 class="text-2xl font-bold text-gray-800 font-['Cinzel'] border-b pb-3">✍️ Editor</h2>
                 
-                <!-- Book Metadata -->
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-1">Título del Libro</label>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Título</label>
                         <input type="text" id="bookTitle" value="Mi Historia" 
-                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                            oninput="updateCover()">
+                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 transition"
+                            oninput="updateBook()">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-600 mb-1">Autor</label>
                         <input type="text" id="bookAuthor" value="Anónimo" 
-                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                            oninput="updateCover()">
+                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 transition"
+                            oninput="updateBook()">
                     </div>
                 </div>
 
-                <!-- Cover Images Upload -->
                 <div class="space-y-4 border-t pt-4">
-                    <h3 class="font-bold text-gray-700">📸 Imágenes de Tapa</h3>
+                    <h3 class="font-bold text-gray-700">📸 Imágenes</h3>
                     
                     <div>
                         <label class="block text-sm font-semibold text-gray-600 mb-2">Tapa Frontal</label>
@@ -555,11 +573,11 @@
                                 <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
-                                <p class="text-sm text-gray-500">Click para subir imagen</p>
+                                <p class="text-sm text-gray-500">Subir imagen</p>
                             </div>
                             <img id="frontCoverPreview" class="image-preview hidden">
                         </div>
-                        <button onclick="removeCoverImage('front')" id="removeFrontCover" class="hidden mt-2 text-sm text-red-500 hover:text-red-700">Eliminar imagen</button>
+                        <button onclick="removeCoverImage('front')" id="removeFrontCover" class="hidden mt-2 text-sm text-red-500">Eliminar</button>
                     </div>
 
                     <div>
@@ -570,225 +588,196 @@
                                 <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
-                                <p class="text-sm text-gray-500">Click para subir imagen</p>
+                                <p class="text-sm text-gray-500">Subir imagen</p>
                             </div>
                             <img id="backCoverPreview" class="image-preview hidden">
                         </div>
-                        <button onclick="removeCoverImage('back')" id="removeBackCover" class="hidden mt-2 text-sm text-red-500 hover:text-red-700">Eliminar imagen</button>
+                        <button onclick="removeCoverImage('back')" id="removeBackCover" class="hidden mt-2 text-sm text-red-500">Eliminar</button>
                     </div>
                 </div>
 
-                <!-- Page Editor -->
                 <div class="space-y-4 border-t pt-4">
                     <div class="flex justify-between items-center">
-                        <h3 class="font-bold text-gray-700">Página <span id="currentPageNum">1</span></h3>
-                        <div class="flex gap-2">
-                            <button onclick="prevPageEdit()" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition" title="Página anterior">←</button>
-                            <button onclick="nextPageEdit()" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition" title="Siguiente página">→</button>
+                        <h3 class="font-bold text-gray-700">Páginas</h3>
+                        <span class="text-sm text-gray-500">Doble página <span id="spreadNum">1</span></span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="p-3 bg-blue-50 rounded-lg">
+                            <span class="font-semibold text-blue-800">Izq: Pág <span id="leftPageNum">1</span></span>
+                            <button onclick="editPage('left')" class="block mt-1 text-blue-600 hover:underline">Editar</button>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <span class="font-semibold text-green-800">Der: Pág <span id="rightPageNum">2</span></span>
+                            <button onclick="editPage('right')" class="block mt-1 text-green-600 hover:underline">Editar</button>
                         </div>
                     </div>
                     
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-1">Contenido</label>
-                        <textarea id="pageContent" rows="6" 
-                            class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
-                            placeholder="Escribe el contenido de tu página aquí..."
-                            oninput="updateCurrentPage()"></textarea>
-                    </div>
+                    <textarea id="pageContent" rows="5" 
+                        class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition resize-none"
+                        placeholder="Contenido de la página..."
+                        oninput="updateCurrentPage()"></textarea>
 
                     <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-2">Imagen de Página</label>
+                        <label class="block text-sm font-semibold text-gray-600 mb-2">Imagen de página</label>
                         <div class="image-upload-area" id="pageImageUpload" onclick="document.getElementById('pageImageInput').click()">
                             <input type="file" id="pageImageInput" class="hidden-file-input" accept="image/*" onchange="handlePageImageUpload(this)">
                             <div id="pageImagePlaceholder">
                                 <svg class="w-6 h-6 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
-                                <p class="text-xs text-gray-500">Añadir imagen a esta página</p>
+                                <p class="text-xs text-gray-500">Añadir imagen</p>
                             </div>
                             <img id="pageImagePreview" class="image-preview hidden">
                         </div>
-                        <button onclick="removePageImage()" id="removePageImage" class="hidden mt-2 text-sm text-red-500 hover:text-red-700">Eliminar imagen de página</button>
+                        <button onclick="removePageImage()" id="removePageImage" class="hidden mt-2 text-sm text-red-500">Eliminar</button>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
-                        <button onclick="addPage()" class="tool-btn py-3 px-4 bg-green-500 text-white rounded-lg font-semibold flex items-center justify-center gap-2">
-                            <span>➕</span> Añadir Página
+                        <button onclick="addSpread()" class="py-3 px-4 bg-green-500 text-white rounded-lg font-semibold hover:bg-green-600 transition">
+                            ➕ Añadir páginas
                         </button>
-                        <button onclick="deletePage()" class="tool-btn py-3 px-4 bg-red-500 text-white rounded-lg font-semibold flex items-center justify-center gap-2">
-                            <span>🗑️</span> Eliminar
+                        <button onclick="deleteSpread()" class="py-3 px-4 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition">
+                            🗑️ Eliminar
                         </button>
                     </div>
                 </div>
 
-                <!-- Design Tools -->
                 <div class="border-t pt-4 space-y-3">
                     <h3 class="font-bold text-gray-700">🎨 Diseño</h3>
                     
-                    <!-- Fuentes -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-600 mb-2">Tipografía</label>
-                        <select id="fontSelect" onchange="changeFont(this.value)" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
-                            <option value="font-crimson">Crimson Text (Clásica)</option>
-                            <option value="font-playfair">Playfair Display (Elegante)</option>
-                            <option value="font-merriweather">Merriweather (Moderna)</option>
-                            <option value="font-lora">Lora (Contemporánea)</option>
-                            <option value="font-libre">Libre Baskerville (Tradicional)</option>
-                            <option value="font-cormorant">Cormorant Garamond (Refinada)</option>
-                            <option value="font-eb">EB Garamond (Clásica Europa)</option>
-                            <option value="font-spectral">Spectral (Científica)</option>
+                        <select id="fontSelect" onchange="changeFont(this.value)" class="w-full px-3 py-2 border rounded-lg">
+                            <option value="font-crimson">Crimson Text</option>
+                            <option value="font-playfair">Playfair Display</option>
+                            <option value="font-merriweather">Merriweather</option>
+                            <option value="font-lora">Lora</option>
+                            <option value="font-libre">Libre Baskerville</option>
+                            <option value="font-cormorant">Cormorant Garamond</option>
+                            <option value="font-eb">EB Garamond</option>
+                            <option value="font-spectral">Spectral</option>
                         </select>
                     </div>
 
-                    <!-- Color de Papel -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-600 mb-2">Color de Papel</label>
-                        <div class="flex gap-3 flex-wrap">
-                            <div class="paper-color-option active" style="background: #fdfbf7;" onclick="setPaperColor('#fdfbf7', this)" title="Papel Blanco"></div>
-                            <div class="paper-color-option" style="background: #f5f5dc;" onclick="setPaperColor('#f5f5dc', this)" title="Papel Beige"></div>
-                            <div class="paper-color-option" style="background: #faf0e6;" onclick="setPaperColor('#faf0e6', this)" title="Lino"></div>
-                            <div class="paper-color-option" style="background: #fff8dc;" onclick="setPaperColor('#fff8dc', this)" title="Cornsilk"></div>
-                            <div class="paper-color-option" style="background: #faebd7;" onclick="setPaperColor('#faebd7', this)" title="Antique White"></div>
-                            <div class="paper-color-option" style="background: #e8e4d9;" onclick="setPaperColor('#e8e4d9', this)" title="Papel Envejecido"></div>
-                            <div class="paper-color-option" style="background: #f0f8ff;" onclick="setPaperColor('#f0f8ff', this)" title="Azul Alice"></div>
+                        <div class="flex gap-2 flex-wrap">
+                            <div class="paper-color-option active" style="background: #fdfbf7;" onclick="setPaperColor('#fdfbf7', this)"></div>
+                            <div class="paper-color-option" style="background: #f5f5dc;" onclick="setPaperColor('#f5f5dc', this)"></div>
+                            <div class="paper-color-option" style="background: #faf0e6;" onclick="setPaperColor('#faf0e6', this)"></div>
+                            <div class="paper-color-option" style="background: #fff8dc;" onclick="setPaperColor('#fff8dc', this)"></div>
+                            <div class="paper-color-option" style="background: #faebd7;" onclick="setPaperColor('#faebd7', this)"></div>
+                            <div class="paper-color-option" style="background: #e8e4d9;" onclick="setPaperColor('#e8e4d9', this)"></div>
                         </div>
                     </div>
 
-                    <!-- Efecto de Hojas -->
                     <div class="flex items-center justify-between">
-                        <label class="text-sm font-semibold text-gray-600">Efecto Hojas Cayendo</label>
+                        <label class="text-sm font-semibold text-gray-600">Efecto Hojas</label>
                         <button onclick="toggleLeaves()" id="leavesBtn" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition">
                             Activar
                         </button>
                     </div>
-
-                    <div class="grid grid-cols-3 gap-2 mt-3">
-                        <button onclick="setTheme('classic')" class="tool-btn p-3 rounded-lg border-2 border-amber-800 bg-amber-50 text-xs font-semibold">
-                            Clásico
-                        </button>
-                        <button onclick="setTheme('modern')" class="tool-btn p-3 rounded-lg border-2 border-blue-600 bg-blue-50 text-xs font-semibold">
-                            Moderno
-                        </button>
-                        <button onclick="setTheme('dark')" class="tool-btn p-3 rounded-lg border-2 border-gray-800 bg-gray-100 text-xs font-semibold">
-                            Oscuro
-                        </button>
-                    </div>
-                    
-                    <div class="flex gap-2 mt-3">
-                        <button onclick="toggleBold()" class="tool-btn flex-1 py-2 border rounded-lg font-bold" id="boldBtn">B</button>
-                        <button onclick="toggleItalic()" class="tool-btn flex-1 py-2 border rounded-lg italic" id="italicBtn">I</button>
-                        <button onclick="toggleAlign('left')" class="tool-btn flex-1 py-2 border rounded-lg">⬅️</button>
-                        <button onclick="toggleAlign('center')" class="tool-btn flex-1 py-2 border rounded-lg">⬆️</button>
-                        <button onclick="toggleAlign('right')" class="tool-btn flex-1 py-2 border rounded-lg">➡️</button>
-                    </div>
                 </div>
 
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
-                    <strong>💡 Tip:</strong> Haz clic en las páginas para pasarlas. El sonido realista de papel se activa con el botón 🔊.
-                </div>
+                <button onclick="resetBook()" class="w-full py-3 border-2 border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition">
+                    🔄 Reiniciar Libro
+                </button>
             </div>
         </div>
 
-        <!-- Book Preview -->
-        <div class="lg:col-span-8 flex flex-col items-center justify-center min-h-[600px] bg-white/5 rounded-3xl p-4 md:p-8 relative overflow-hidden" id="previewArea">
-            <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none"></div>
+        <!-- Book Preview - LIBRO ABIERTO -->
+        <div class="lg:col-span-8 flex flex-col items-center justify-center min-h-[700px] bg-white/5 rounded-3xl p-8 relative" id="previewArea">
             
-            <div class="book-scene">
-                <div class="book-container floating" id="bookContainer">
-                    <div class="book" id="book"></div>
+            <div class="book-container" id="bookContainer">
+                <div class="book-open" id="book">
+                    <!-- Se genera dinámicamente -->
+                </div>
+                
+                <!-- Controles de navegación -->
+                <div class="nav-controls">
+                    <button class="nav-btn" id="prevBtn" onclick="prevSpread()" title="Página anterior">‹</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextSpread()" title="Página siguiente">›</button>
+                </div>
+
+                <div class="progress-indicator">
+                    <span id="progressText">Página 1 de 6</span>
                 </div>
             </div>
 
-            <div class="mt-8 flex gap-4 flex-wrap justify-center" id="previewControls">
-                <button onclick="resetBook()" class="px-6 py-3 bg-white/20 text-white rounded-full hover:bg-white/30 transition backdrop-blur-sm">
-                    🔄 Reiniciar Libro
-                </button>
-                <button onclick="flipAllPages()" class="px-6 py-3 bg-white/20 text-white rounded-full hover:bg-white/30 transition backdrop-blur-sm">
-                    📖 Voltear Todas
-                </button>
-            </div>
         </div>
     </div>
 
-    <!-- Reader Controls (solo en modo lectura) -->
+    <!-- Reader Controls -->
     <div class="reader-controls hidden" id="readerControls">
-        <button onclick="prevPage()">← Anterior</button>
-        <button onclick="nextPage()">Siguiente →</button>
+        <button onclick="prevSpread()">← Anterior</button>
+        <button onclick="nextSpread()">Siguiente →</button>
         <button onclick="exitReader()" style="background: rgba(239, 68, 68, 0.3);">✕ Cerrar</button>
     </div>
 
     <!-- QR Modal -->
-    <div id="qrModal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl transform scale-100 transition-transform">
+    <div id="qrModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl">
             <div class="text-center space-y-4">
-                <h2 class="text-2xl font-bold font-['Cinzel'] text-gray-800">📚 Compartir Libro</h2>
-                <p class="text-gray-600">Escanea o descarga el código QR para compartir</p>
+                <h2 class="text-2xl font-bold font-['Cinzel']">📚 Compartir Libro</h2>
+                <p class="text-gray-600">Escanea o descarga el QR</p>
                 
                 <div class="bg-gray-100 p-6 rounded-xl inline-block">
                     <div id="qrcode"></div>
                 </div>
                 
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p class="text-sm text-blue-800 font-semibold break-all" id="shareUrl"></p>
-                </div>
+                <p class="text-sm text-blue-800 font-semibold break-all bg-blue-50 p-2 rounded" id="shareUrl"></p>
 
-                <div class="flex gap-3 mt-6">
-                    <button onclick="downloadQR()" class="flex-1 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
-                        Descargar QR
-                    </button>
-                </div>
-                
                 <div class="flex gap-3">
-                    <button onclick="copyLink()" class="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
-                        Copiar Link
+                    <button onclick="downloadQR()" class="flex-1 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold">
+                        ⬇️ Descargar
                     </button>
-                    <button onclick="closeQR()" class="flex-1 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition font-semibold">
-                        Cerrar
+                    <button onclick="copyLink()" class="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                        📋 Copiar
                     </button>
                 </div>
+                <button onclick="closeQR()" class="w-full py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    Cerrar
+                </button>
             </div>
         </div>
     </div>
 
     <script>
-        // State Management
+        // Estado
         let pages = [
-            { content: "Bienvenido a tu nuevo libro. Esta es la primera página de tu historia. Edita el contenido usando el panel de la izquierda.", image: null },
-            { content: "Aquí puedes escribir tu historia, poemas, notas o cualquier cosa que desees compartir. Las posibilidades son infinitas.", image: null },
-            { content: "El final es solo el principio de otra historia. ¡Gracias por leer!", image: null }
+            { content: "Esta es la primera página de tu libro. El libro está abierto y muestra dos páginas simultáneamente, como un libro real.", image: null },
+            { content: "Aquí puedes escribir tu historia. Usa el panel izquierdo para editar el contenido de cada página.", image: null },
+            { content: "Las imágenes se integran perfectamente en el diseño de doble página.", image: null },
+            { content: "Navega usando las flechas a los lados del libro o las teclas del teclado.", image: null },
+            { content: "El sonido realista de papel acompaña cada cambio de página.", image: null },
+            { content: "Cuando termines, genera un QR para compartir tu creación.", image: null }
         ];
         
-        let currentEditingPage = 0;
+        let currentSpread = 0; // 0 = portada, 1 = páginas 1-2, 2 = páginas 3-4, etc.
+        let currentEditingSide = 'left'; // 'left' o 'right'
         let soundEnabled = true;
-        let currentTheme = 'classic';
         let currentFont = 'font-crimson';
         let currentPaperColor = '#fdfbf7';
-        let currentBookId = null;
         let coverImages = { front: null, back: null };
         let leavesEnabled = false;
         let isReaderMode = false;
+        let currentBookId = null;
 
-        // Audio Context for realistic paper sound
+        // Audio
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         let audioCtx;
 
         function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new AudioContext();
-            }
+            if (!audioCtx) audioCtx = new AudioContext();
         }
 
-        // SONIDO REALISTA DE PAPEL HOJA
         function playPageFlipSound() {
             if (!soundEnabled) return;
             initAudio();
-
             const now = audioCtx.currentTime;
             
-            // 1. Sonido de aire/whoosh suave
+            // Whoosh
             const whoosh = audioCtx.createOscillator();
             const whooshGain = audioCtx.createGain();
             const whooshFilter = audioCtx.createBiquadFilter();
@@ -807,17 +796,15 @@
             whoosh.connect(whooshFilter);
             whooshFilter.connect(whooshGain);
             whooshGain.connect(audioCtx.destination);
-            
             whoosh.start(now);
             whoosh.stop(now + 0.3);
 
-            // 2. Crujido del papel (ruido filtrado)
+            // Crujido de papel
             const bufferSize = audioCtx.sampleRate * 0.4;
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
             
             for (let i = 0; i < bufferSize; i++) {
-                // Ruido más suave y natural
                 data[i] = (Math.random() * 2 - 1) * 0.5;
             }
             
@@ -836,60 +823,25 @@
             noiseGain.gain.linearRampToValueAtTime(0.2, now + 0.05);
             noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
             
-            // Envelope para hacerlo más natural
-            const noiseEnvelope = audioCtx.createGain();
-            noiseEnvelope.gain.setValueAtTime(0, now);
-            noiseEnvelope.gain.linearRampToValueAtTime(1, now + 0.02);
-            noiseEnvelope.gain.exponentialRampToValueAtTime(0.3, now + 0.3);
-            noiseEnvelope.gain.linearRampToValueAtTime(0, now + 0.4);
-            
             noise.connect(noiseFilter);
-            noiseFilter.connect(noiseEnvelope);
-            noiseEnvelope.connect(noiseGain);
+            noiseFilter.connect(noiseGain);
             noiseGain.connect(audioCtx.destination);
-            
             noise.start(now);
             noise.stop(now + 0.4);
-
-            // 3. Golpe suave al final (página cayendo)
-            const thud = audioCtx.createOscillator();
-            const thudGain = audioCtx.createGain();
-            const thudFilter = audioCtx.createBiquadFilter();
-            
-            thudFilter.type = 'lowpass';
-            thudFilter.frequency.value = 100;
-            
-            thud.type = 'triangle';
-            thud.frequency.setValueAtTime(80, now + 0.35);
-            thud.frequency.exponentialRampToValueAtTime(40, now + 0.45);
-            
-            thudGain.gain.setValueAtTime(0, now + 0.35);
-            thudGain.gain.linearRampToValueAtTime(0.1, now + 0.37);
-            thudGain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-            
-            thud.connect(thudFilter);
-            thudFilter.connect(thudGain);
-            thudGain.connect(audioCtx.destination);
-            
-            thud.start(now + 0.35);
-            thud.stop(now + 0.45);
         }
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
             document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-            document.getElementById('soundBtn').classList.toggle('bg-white/20', soundEnabled);
-            document.getElementById('soundBtn').classList.toggle('bg-red-500/50', !soundEnabled);
         }
 
-        // Efecto de hojas cayendo
+        // Efecto hojas
         function createLeaves() {
             const container = document.getElementById('leavesContainer');
             container.innerHTML = '';
-            const leafCount = 15;
             const colors = ['#d4a574', '#8b4513', '#cd853f', '#daa520', '#b8860b'];
             
-            for (let i = 0; i < leafCount; i++) {
+            for (let i = 0; i < 15; i++) {
                 const leaf = document.createElement('div');
                 leaf.className = 'leaf';
                 leaf.style.left = Math.random() * 100 + '%';
@@ -903,22 +855,316 @@
         function toggleLeaves() {
             leavesEnabled = !leavesEnabled;
             const btn = document.getElementById('leavesBtn');
-            const container = document.getElementById('leavesContainer');
-            
             if (leavesEnabled) {
                 btn.textContent = 'Desactivar';
-                btn.classList.remove('bg-green-600');
-                btn.classList.add('bg-red-600');
+                btn.classList.replace('bg-green-600', 'bg-red-600');
                 createLeaves();
             } else {
                 btn.textContent = 'Activar';
-                btn.classList.add('bg-green-600');
-                btn.classList.remove('bg-red-600');
-                container.innerHTML = '';
+                btn.classList.replace('bg-red-600', 'bg-green-600');
+                document.getElementById('leavesContainer').innerHTML = '';
             }
         }
 
-        // Image Upload Handlers
+        // Renderizar libro abierto
+        function renderBook() {
+            const book = document.getElementById('book');
+            book.innerHTML = '';
+            
+            const title = document.getElementById('bookTitle').value || 'Mi Libro';
+            const author = document.getElementById('bookAuthor').value || 'Anónimo';
+            const totalSpreads = Math.ceil(pages.length / 2) + 1; // +1 para portada y contratapa
+            
+            // Actualizar indicadores
+            updateProgress();
+            
+            // Renderizar spread actual
+            if (currentSpread === 0) {
+                // PORTADA (solo página derecha visible, izquierda es el "interior" de la tapa)
+                renderCoverSpread(title, author);
+            } else if (currentSpread === totalSpreads - 1) {
+                // CONTRATAPA
+                renderBackCoverSpread(title, author);
+            } else {
+                // PÁGINAS DE CONTENIDO
+                renderContentSpread();
+            }
+            
+            updateNavButtons();
+        }
+
+        function renderCoverSpread(title, author) {
+            const book = document.getElementById('book');
+            
+            // Lomo
+            const spine = document.createElement('div');
+            spine.className = 'book-spine';
+            spine.innerHTML = `<span class="spine-text">${title}</span>`;
+            book.appendChild(spine);
+            
+            // Lado izquierdo (interior de tapa, blanco)
+            const leftSide = document.createElement('div');
+            leftSide.className = 'page-spread page-left';
+            leftSide.innerHTML = `
+                <div class="page-face page-front paper-effect page-curve-left">
+                    <div class="page-content flex items-center justify-center text-gray-400 italic ${currentFont}">
+                        <div class="text-center">
+                            <p class="text-lg mb-2">Ex libris</p>
+                            <p class="text-sm">Propiedad de:</p>
+                            <p class="font-semibold mt-2">${document.getElementById('bookAuthor').value || 'Anónimo'}</p>
+                        </div>
+                    </div>
+                    <span class="page-number"></span>
+                </div>
+            `;
+            book.appendChild(leftSide);
+            
+            // Lado derecho (tapa frontal)
+            const rightSide = document.createElement('div');
+            rightSide.className = 'page-spread page-right';
+            
+            const frontImage = coverImages.front ? `<img src="${coverImages.front}" class="cover-image" alt="Cover">` : '';
+            const overlay = coverImages.front ? '<div class="cover-overlay"></div>' : '';
+            
+            rightSide.innerHTML = `
+                <div class="page-face page-front cover-page">
+                    <div class="cover-border"></div>
+                    ${frontImage}
+                    ${overlay}
+                    <div class="cover-content">
+                        <h1 class="text-4xl md:text-5xl font-bold font-['Cinzel'] mb-4 leading-tight">${title}</h1>
+                        <p class="text-xl italic opacity-90">por ${author}</p>
+                        ${!coverImages.front ? '<div class="mt-10 w-28 h-28 border-4 border-yellow-500/40 rounded-full flex items-center justify-center backdrop-blur-sm"><span class="text-5xl">📖</span></div>' : ''}
+                    </div>
+                </div>
+            `;
+            book.appendChild(rightSide);
+        }
+
+        function renderContentSpread() {
+            const book = document.getElementById('book');
+            const pageIndex = (currentSpread - 1) * 2;
+            const leftPage = pages[pageIndex];
+            const rightPage = pages[pageIndex + 1];
+            
+            // Lomo
+            const spine = document.createElement('div');
+            spine.className = 'book-spine';
+            spine.innerHTML = `<span class="spine-text" style="opacity: 0.3;">${document.getElementById('bookTitle').value || 'Mi Libro'}</span>`;
+            book.appendChild(spine);
+            
+            // Página izquierda (par)
+            const leftSide = document.createElement('div');
+            leftSide.className = 'page-spread page-left';
+            const leftImage = leftPage?.image ? `<img src="${leftPage.image}" class="page-image" alt="">` : '';
+            leftSide.innerHTML = `
+                <div class="page-face page-front paper-effect page-curve-left">
+                    <div class="page-content ${currentFont}">
+                        ${formatContent(leftPage?.content || '')}
+                        ${leftImage}
+                    </div>
+                    <span class="page-number">${pageIndex + 1}</span>
+                    <div class="shadow-left"></div>
+                </div>
+            `;
+            book.appendChild(leftSide);
+            
+            // Página derecha (impar)
+            const rightSide = document.createElement('div');
+            rightSide.className = 'page-spread page-right';
+            if (rightPage) {
+                const rightImage = rightPage.image ? `<img src="${rightPage.image}" class="page-image" alt="">` : '';
+                rightSide.innerHTML = `
+                    <div class="page-face page-front paper-effect page-curve-right">
+                        <div class="page-content ${currentFont}">
+                            ${formatContent(rightPage.content)}
+                            ${rightImage}
+                        </div>
+                        <span class="page-number">${pageIndex + 2}</span>
+                        <div class="shadow-right"></div>
+                    </div>
+                `;
+            } else {
+                // Página en blanco si no hay contenido
+                rightSide.innerHTML = `
+                    <div class="page-face page-front paper-effect page-curve-right">
+                        <div class="page-content flex items-center justify-center text-gray-300 italic">
+                            Fin del contenido
+                        </div>
+                        <span class="page-number"></span>
+                    </div>
+                `;
+            }
+            book.appendChild(rightSide);
+        }
+
+        function renderBackCoverSpread(title, author) {
+            const book = document.getElementById('book');
+            
+            // Lomo
+            const spine = document.createElement('div');
+            spine.className = 'book-spine';
+            spine.innerHTML = `<span class="spine-text" style="opacity: 0.3;">${title}</span>`;
+            book.appendChild(spine);
+            
+            // Lado izquierdo (interior de contratapa)
+            const leftSide = document.createElement('div');
+            leftSide.className = 'page-spread page-left';
+            leftSide.innerHTML = `
+                <div class="page-face page-front paper-effect page-curve-left">
+                    <div class="page-content flex items-center justify-center ${currentFont}">
+                        <div class="text-center text-gray-500">
+                            <p class="text-lg italic mb-4 font-['Cinzel']">"Cada libro es un viaje"</p>
+                            <p class="text-sm">Creado con BookCraft</p>
+                        </div>
+                    </div>
+                    <span class="page-number"></span>
+                </div>
+            `;
+            book.appendChild(leftSide);
+            
+            // Lado derecho (contratapa)
+            const rightSide = document.createElement('div');
+            rightSide.className = 'page-spread page-right';
+            
+            const backImage = coverImages.back ? `<img src="${coverImages.back}" class="cover-image" alt="Back">` : '';
+            const overlay = coverImages.back ? '<div class="cover-overlay"></div>' : '';
+            
+            rightSide.innerHTML = `
+                <div class="page-face page-front cover-page">
+                    <div class="cover-border"></div>
+                    ${backImage}
+                    ${overlay}
+                    <div class="cover-content">
+                        <h3 class="text-3xl font-bold font-['Cinzel'] mb-3">${title}</h3>
+                        <p class="text-lg opacity-90 italic mb-6">${author}</p>
+                        <div class="text-sm opacity-75 max-w-xs leading-relaxed">
+                            <p>Este libro fue creado digitalmente con BookCraft.</p>
+                            <p class="mt-2">📚 Comparte tu historia.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            book.appendChild(rightSide);
+        }
+
+        function formatContent(content) {
+            return content ? content.replace(/\n/g, '<br>') : '';
+        }
+
+        function updateProgress() {
+            const totalSpreads = Math.ceil(pages.length / 2) + 1;
+            const currentPageNum = currentSpread === 0 ? 'Portada' : 
+                                  currentSpread === totalSpreads - 1 ? 'Contratapa' :
+                                  `Págs ${(currentSpread-1)*2 + 1}-${Math.min((currentSpread-1)*2 + 2, pages.length)}`;
+            
+            document.getElementById('progressText').textContent = `${currentPageNum} de ${pages.length + 2} páginas`;
+            document.getElementById('spreadNum').textContent = currentSpread + 1;
+            
+            // Actualizar números de páginas en editor
+            const leftNum = currentSpread === 0 ? '-' : (currentSpread-1)*2 + 1;
+            const rightNum = currentSpread === 0 ? '-' : Math.min((currentSpread-1)*2 + 2, pages.length);
+            document.getElementById('leftPageNum').textContent = leftNum;
+            document.getElementById('rightPageNum').textContent = rightNum;
+        }
+
+        function updateNavButtons() {
+            const totalSpreads = Math.ceil(pages.length / 2) + 1;
+            document.getElementById('prevBtn').disabled = currentSpread === 0;
+            document.getElementById('nextBtn').disabled = currentSpread >= totalSpreads - 1;
+        }
+
+        // Navegación
+        function nextSpread() {
+            const totalSpreads = Math.ceil(pages.length / 2) + 1;
+            if (currentSpread < totalSpreads - 1) {
+                playPageFlipSound();
+                
+                // Animación de salida
+                const book = document.getElementById('book');
+                book.style.transform = 'rotateY(-15deg) scale(0.95)';
+                book.style.opacity = '0.7';
+                
+                setTimeout(() => {
+                    currentSpread++;
+                    renderBook();
+                    book.style.transform = 'rotateY(0) scale(1)';
+                    book.style.opacity = '1';
+                }, 200);
+            }
+        }
+
+        function prevSpread() {
+            if (currentSpread > 0) {
+                playPageFlipSound();
+                
+                const book = document.getElementById('book');
+                book.style.transform = 'rotateY(15deg) scale(0.95)';
+                book.style.opacity = '0.7';
+                
+                setTimeout(() => {
+                    currentSpread--;
+                    renderBook();
+                    book.style.transform = 'rotateY(0) scale(1)';
+                    book.style.opacity = '1';
+                }, 200);
+            }
+        }
+
+        // Editor
+        function editPage(side) {
+            currentEditingSide = side;
+            const pageIndex = currentSpread === 0 ? 0 : (currentSpread - 1) * 2 + (side === 'left' ? 0 : 1);
+            
+            if (pageIndex < pages.length) {
+                document.getElementById('pageContent').value = pages[pageIndex].content;
+                
+                // Actualizar preview de imagen
+                if (pages[pageIndex].image) {
+                    updatePageImagePreview(pages[pageIndex].image);
+                } else {
+                    document.getElementById('pageImagePreview').classList.add('hidden');
+                    document.getElementById('pageImagePlaceholder').classList.remove('hidden');
+                    document.getElementById('pageImageUpload').classList.remove('has-image');
+                    document.getElementById('removePageImage').classList.add('hidden');
+                }
+            }
+        }
+
+        function updateCurrentPage() {
+            const pageIndex = currentSpread === 0 ? 0 : (currentSpread - 1) * 2 + (currentEditingSide === 'left' ? 0 : 1);
+            if (pageIndex < pages.length) {
+                pages[pageIndex].content = document.getElementById('pageContent').value;
+                renderBook();
+            }
+        }
+
+        function updateBook() {
+            renderBook();
+        }
+
+        function addSpread() {
+            pages.push({ content: "Nueva página izquierda...", image: null });
+            pages.push({ content: "Nueva página derecha...", image: null });
+            currentSpread = Math.ceil(pages.length / 2);
+            renderBook();
+            editPage('left');
+        }
+
+        function deleteSpread() {
+            if (pages.length > 2) {
+                const idx = (currentSpread - 1) * 2;
+                pages.splice(idx, 2);
+                if (currentSpread > Math.ceil(pages.length / 2)) {
+                    currentSpread--;
+                }
+                renderBook();
+            } else {
+                alert('¡Debe tener al menos 2 páginas!');
+            }
+        }
+
+        // Imágenes
         function handleImageUpload(input, type) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -932,16 +1178,11 @@
         }
 
         function updateCoverImagePreview(type, src) {
-            const preview = document.getElementById(`${type}CoverPreview`);
-            const placeholder = document.getElementById(`${type}CoverPlaceholder`);
-            const uploadArea = document.getElementById(`${type}CoverUpload`);
-            const removeBtn = document.getElementById(`remove${type.charAt(0).toUpperCase() + type.slice(1)}Cover`);
-            
-            preview.src = src;
-            preview.classList.remove('hidden');
-            placeholder.classList.add('hidden');
-            uploadArea.classList.add('has-image');
-            removeBtn.classList.remove('hidden');
+            document.getElementById(`${type}CoverPreview`).src = src;
+            document.getElementById(`${type}CoverPreview`).classList.remove('hidden');
+            document.getElementById(`${type}CoverPlaceholder`).classList.add('hidden');
+            document.getElementById(`${type}CoverUpload`).classList.add('has-image');
+            document.getElementById(`remove${type.charAt(0).toUpperCase() + type.slice(1)}Cover`).classList.remove('hidden');
         }
 
         function removeCoverImage(type) {
@@ -957,45 +1198,45 @@
         function handlePageImageUpload(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
+                const pageIndex = currentSpread === 0 ? 0 : (currentSpread - 1) * 2 + (currentEditingSide === 'left' ? 0 : 1);
+                
                 reader.onload = function(e) {
-                    pages[currentEditingPage].image = e.target.result;
-                    updatePageImagePreview(e.target.result);
-                    renderBook();
+                    if (pageIndex < pages.length) {
+                        pages[pageIndex].image = e.target.result;
+                        updatePageImagePreview(e.target.result);
+                        renderBook();
+                    }
                 };
                 reader.readAsDataURL(input.files[0]);
             }
         }
 
         function updatePageImagePreview(src) {
-            const preview = document.getElementById('pageImagePreview');
-            const placeholder = document.getElementById('pageImagePlaceholder');
-            const uploadArea = document.getElementById('pageImageUpload');
-            const removeBtn = document.getElementById('removePageImage');
-            
-            preview.src = src;
-            preview.classList.remove('hidden');
-            placeholder.classList.add('hidden');
-            uploadArea.classList.add('has-image');
-            removeBtn.classList.remove('hidden');
+            document.getElementById('pageImagePreview').src = src;
+            document.getElementById('pageImagePreview').classList.remove('hidden');
+            document.getElementById('pageImagePlaceholder').classList.add('hidden');
+            document.getElementById('pageImageUpload').classList.add('has-image');
+            document.getElementById('removePageImage').classList.remove('hidden');
         }
 
         function removePageImage() {
-            pages[currentEditingPage].image = null;
-            document.getElementById('pageImagePreview').classList.add('hidden');
-            document.getElementById('pageImagePlaceholder').classList.remove('hidden');
-            document.getElementById('pageImageUpload').classList.remove('has-image');
-            document.getElementById('removePageImage').classList.add('hidden');
-            document.getElementById('pageImageInput').value = '';
-            renderBook();
+            const pageIndex = currentSpread === 0 ? 0 : (currentSpread - 1) * 2 + (currentEditingSide === 'left' ? 0 : 1);
+            if (pageIndex < pages.length) {
+                pages[pageIndex].image = null;
+                document.getElementById('pageImagePreview').classList.add('hidden');
+                document.getElementById('pageImagePlaceholder').classList.remove('hidden');
+                document.getElementById('pageImageUpload').classList.remove('has-image');
+                document.getElementById('removePageImage').classList.add('hidden');
+                document.getElementById('pageImageInput').value = '';
+                renderBook();
+            }
         }
 
         function setPaperColor(color, element) {
             currentPaperColor = color;
             document.documentElement.style.setProperty('--page-color', color);
-            
             document.querySelectorAll('.paper-color-option').forEach(opt => opt.classList.remove('active'));
             element.classList.add('active');
-            
             renderBook();
         }
 
@@ -1004,318 +1245,46 @@
             renderBook();
         }
 
-        // Book Rendering
-        function renderBook() {
-            const book = document.getElementById('book');
-            book.innerHTML = '';
-            
-            const title = document.getElementById('bookTitle').value || 'Mi Libro';
-            const author = document.getElementById('bookAuthor').value || 'Anónimo';
-            
-            // Create cover (back of first page when flipped)
-            const coverBack = document.createElement('div');
-            coverBack.className = 'page';
-            coverBack.style.zIndex = pages.length + 2;
-            
-            const frontCoverImage = coverImages.front ? `<img src="${coverImages.front}" class="cover-image" alt="Cover">` : '';
-            const frontOverlay = coverImages.front ? '<div class="cover-overlay"></div>' : '';
-            
-            coverBack.innerHTML = `
-                <div class="page-face page-front cover-front">
-                    <div class="cover-spine"></div>
-                    <div class="cover-border"></div>
-                    ${frontCoverImage}
-                    ${frontOverlay}
-                    <div class="cover-content">
-                        <h1 class="text-3xl md:text-4xl font-bold font-['Cinzel'] mb-4 text-yellow-100 drop-shadow-lg leading-tight">${title}</h1>
-                        <p class="text-lg md:text-xl italic text-yellow-200/90">por ${author}</p>
-                        ${!coverImages.front ? '<div class="mt-8 w-24 h-24 border-4 border-yellow-500/40 rounded-full flex items-center justify-center backdrop-blur-sm"><span class="text-4xl">📖</span></div>' : ''}
-                    </div>
-                </div>
-                <div class="page-face page-back paper-effect">
-                    <div class="page-content flex items-center justify-center text-gray-400 italic ${currentFont}">
-                        Portada interior
-                    </div>
-                    <span class="page-number">i</span>
-                </div>
-            `;
-            coverBack.onclick = () => flipPage(0);
-            book.appendChild(coverBack);
-            
-            // Create content pages
-            pages.forEach((page, index) => {
-                const pageDiv = document.createElement('div');
-                pageDiv.className = 'page';
-                pageDiv.style.zIndex = pages.length - index + 1;
-                pageDiv.id = `page-${index}`;
-                
-                const pageNum = index + 1;
-                const isLast = index === pages.length - 1;
-                const pageImageHtml = page.image ? `<img src="${page.image}" class="page-image" alt="Page image">` : '';
-                
-                pageDiv.innerHTML = `
-                    <div class="page-face page-front paper-effect">
-                        <div class="page-content ${currentFont} ${getThemeClasses()}">
-                            ${formatContent(page.content)}
-                            ${pageImageHtml}
-                        </div>
-                        <span class="page-number">${pageNum}</span>
-                    </div>
-                    <div class="page-face page-back paper-effect">
-                        <div class="page-content ${currentFont} ${getThemeClasses()}">
-                            ${isLast ? '<div class="flex items-center justify-center h-full text-gray-400 italic">Fin del libro</div>' : ''}
-                        </div>
-                        <span class="page-number">${pageNum}</span>
-                    </div>
-                `;
-                
-                pageDiv.onclick = () => flipPage(index + 1);
-                book.appendChild(pageDiv);
-            });
-            
-            // Create back cover
-            const backCover = document.createElement('div');
-            backCover.className = 'page';
-            backCover.style.zIndex = 0;
-            
-            const backCoverImage = coverImages.back ? `<img src="${coverImages.back}" class="cover-image" alt="Back Cover">` : '';
-            const backOverlay = coverImages.back ? '<div class="cover-overlay"></div>' : '';
-            
-            backCover.innerHTML = `
-                <div class="page-face page-front paper-effect">
-                    <div class="page-content flex items-center justify-center">
-                        <div class="text-center text-gray-500">
-                            <p class="text-lg italic mb-4 font-['Cinzel']">"Cada libro es un viaje"</p>
-                            <p class="text-sm">Creado con BookCraft</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="page-face page-back cover-back">
-                    <div class="cover-border"></div>
-                    ${backCoverImage}
-                    ${backOverlay}
-                    <div class="relative z-10 text-center">
-                        <h3 class="text-xl md:text-2xl font-bold font-['Cinzel'] mb-2 text-yellow-100">${title}</h3>
-                        <p class="text-sm text-yellow-200/80">© 2026 ${author}</p>
-                    </div>
-                </div>
-            `;
-            book.appendChild(backCover);
-            
-            updateEditor();
-        }
-
-        function getThemeClasses() {
-            switch(currentTheme) {
-                case 'modern':
-                    return 'text-gray-800';
-                case 'dark':
-                    return 'text-gray-700 bg-black/5 p-4 rounded';
-                default:
-                    return 'text-gray-800';
-            }
-        }
-
-        function formatContent(content) {
-            return content.replace(/\n/g, '<br>');
-        }
-
-        function flipPage(index) {
-            const pages = document.querySelectorAll('.page');
-            const isFlipped = pages[index].classList.contains('flipped');
-            
-            if (isFlipped) {
-                for (let i = index; i < pages.length; i++) {
-                    pages[i].classList.remove('flipped');
-                }
-                playPageFlipSound();
-            } else {
-                for (let i = 0; i <= index; i++) {
-                    if (!pages[i].classList.contains('flipped')) {
-                        setTimeout(() => {
-                            pages[i].classList.add('flipped');
-                            if (i === index) playPageFlipSound();
-                        }, i * 50);
-                    }
-                }
-            }
-        }
-
-        function prevPage() {
-            const pages = document.querySelectorAll('.page');
-            const lastFlipped = Array.from(pages).reduce((acc, p, i) => 
-                p.classList.contains('flipped') ? i : acc, -1);
-            if (lastFlipped !== -1) flipPage(lastFlipped);
-        }
-
-        function nextPage() {
-            const pages = document.querySelectorAll('.page');
-            const firstUnflipped = Array.from(pages).findIndex(p => !p.classList.contains('flipped'));
-            if (firstUnflipped !== -1) flipPage(firstUnflipped);
-        }
-
-        function flipAllPages() {
-            const pages = document.querySelectorAll('.page');
-            const allFlipped = Array.from(pages).every(p => p.classList.contains('flipped'));
-            
-            if (allFlipped) {
-                pages.forEach((p, i) => {
-                    setTimeout(() => p.classList.remove('flipped'), i * 50);
-                });
-            } else {
-                pages.forEach((p, i) => {
-                    setTimeout(() => {
-                        p.classList.add('flipped');
-                        if (i === 0) playPageFlipSound();
-                    }, i * 50);
-                });
-            }
-        }
-
-        // Editor Functions
-        function updateEditor() {
-            document.getElementById('currentPageNum').textContent = currentEditingPage + 1;
-            document.getElementById('pageContent').value = pages[currentEditingPage]?.content || '';
-            
-            const currentPage = pages[currentEditingPage];
-            if (currentPage && currentPage.image) {
-                updatePageImagePreview(currentPage.image);
-            } else {
-                document.getElementById('pageImagePreview').classList.add('hidden');
-                document.getElementById('pageImagePlaceholder').classList.remove('hidden');
-                document.getElementById('pageImageUpload').classList.remove('has-image');
-                document.getElementById('removePageImage').classList.add('hidden');
-            }
-        }
-
-        function updateCurrentPage() {
-            if (pages[currentEditingPage]) {
-                pages[currentEditingPage].content = document.getElementById('pageContent').value;
-                renderBook();
-            }
-        }
-
-        function updateCover() {
-            renderBook();
-        }
-
-        function prevPageEdit() {
-            if (currentEditingPage > 0) {
-                currentEditingPage--;
-                updateEditor();
-            }
-        }
-
-        function nextPageEdit() {
-            if (currentEditingPage < pages.length - 1) {
-                currentEditingPage++;
-                updateEditor();
-            }
-        }
-
-        function addPage() {
-            pages.splice(currentEditingPage + 1, 0, { content: "Nueva página...", image: null });
-            currentEditingPage++;
-            renderBook();
-        }
-
-        function deletePage() {
-            if (pages.length > 1) {
-                pages.splice(currentEditingPage, 1);
-                if (currentEditingPage >= pages.length) {
-                    currentEditingPage = pages.length - 1;
-                }
-                renderBook();
-            } else {
-                alert('¡No puedes eliminar la última página!');
-            }
-        }
-
         function resetBook() {
-            if (confirm('¿Estás seguro de que quieres reiniciar el libro? Se perderán todos los cambios e imágenes.')) {
-                pages = [{ content: "Comienza tu historia aquí...", image: null }];
-                currentEditingPage = 0;
+            if (confirm('¿Reiniciar todo?')) {
+                pages = [
+                    { content: "Página 1", image: null },
+                    { content: "Página 2", image: null }
+                ];
+                currentSpread = 0;
                 coverImages = { front: null, back: null };
-                
                 document.getElementById('bookTitle').value = 'Mi Historia';
                 document.getElementById('bookAuthor').value = 'Anónimo';
-                
                 ['front', 'back'].forEach(type => {
                     document.getElementById(`${type}CoverPreview`).classList.add('hidden');
                     document.getElementById(`${type}CoverPlaceholder`).classList.remove('hidden');
                     document.getElementById(`${type}CoverUpload`).classList.remove('has-image');
                     document.getElementById(`remove${type.charAt(0).toUpperCase() + type.slice(1)}Cover`).classList.add('hidden');
-                    document.getElementById(`${type}CoverInput`).value = '';
                 });
-                
                 renderBook();
             }
         }
 
-        function setTheme(theme) {
-            currentTheme = theme;
-            document.querySelectorAll('.tool-btn').forEach(btn => {
-                if (btn.textContent.toLowerCase().includes(theme)) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-            renderBook();
-        }
-
-        function toggleBold() {
-            document.getElementById('boldBtn').classList.toggle('active');
-        }
-
-        function toggleItalic() {
-            document.getElementById('italicBtn').classList.toggle('active');
-        }
-
-        function toggleAlign(align) {
-            event.target.classList.add('active');
-            setTimeout(() => event.target.classList.remove('active'), 200);
-        }
-
-        // QR Code Generation
-        function generateBookId() {
-            if (!currentBookId) {
-                currentBookId = 'book_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-            }
-            return currentBookId;
-        }
-
-        function saveBookData() {
+        // QR
+        function showQR() {
+            const bookId = 'book_' + Date.now();
+            const modal = document.getElementById('qrModal');
+            const qrContainer = document.getElementById('qrcode');
+            const shareUrl = `${window.location.origin}${window.location.pathname}?book=${bookId}&reader=1`;
+            
+            // Guardar
             const bookData = {
-                id: generateBookId(),
+                id: bookId,
                 title: document.getElementById('bookTitle').value,
                 author: document.getElementById('bookAuthor').value,
                 pages: pages,
-                theme: currentTheme,
                 font: currentFont,
                 paperColor: currentPaperColor,
-                coverImages: coverImages,
-                createdAt: new Date().toISOString()
+                coverImages: coverImages
             };
-            
-            const existingBooks = JSON.parse(localStorage.getItem('bookcraft_books') || '{}');
-            existingBooks[bookData.id] = bookData;
-            localStorage.setItem('bookcraft_books', JSON.stringify(existingBooks));
-            
-            return bookData.id;
-        }
-
-        function showQR() {
-            const bookId = saveBookData();
-            const modal = document.getElementById('qrModal');
-            const qrContainer = document.getElementById('qrcode');
-            const urlDisplay = document.getElementById('shareUrl');
-            
-            const baseUrl = window.location.origin + window.location.pathname;
-            const shareUrl = `${baseUrl}?book=${bookId}&reader=1`;
+            localStorage.setItem('book_' + bookId, JSON.stringify(bookData));
             
             qrContainer.innerHTML = '';
-            
             new QRCode(qrContainer, {
                 text: shareUrl,
                 width: 200,
@@ -1325,122 +1294,81 @@
                 correctLevel: QRCode.CorrectLevel.H
             });
             
-            urlDisplay.textContent = shareUrl;
-            
+            document.getElementById('shareUrl').textContent = shareUrl;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function downloadQR() {
-            const qrCanvas = document.querySelector('#qrcode canvas');
+            const canvas = document.querySelector('#qrcode canvas');
             const link = document.createElement('a');
-            link.download = `libro-${document.getElementById('bookTitle').value || 'mi-historia'}-qr.png`;
-            link.href = qrCanvas.toDataURL();
+            link.download = `libro-${document.getElementById('bookTitle').value}-qr.png`;
+            link.href = canvas.toDataURL();
             link.click();
         }
 
         function closeQR() {
-            const modal = document.getElementById('qrModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('qrModal').classList.add('hidden');
+            document.getElementById('qrModal').classList.remove('flex');
         }
 
         function copyLink() {
-            const url = document.getElementById('shareUrl').textContent;
-            navigator.clipboard.writeText(url).then(() => {
-                const btn = event.target;
-                const originalText = btn.textContent;
-                btn.textContent = '¡Copiado!';
-                btn.classList.add('bg-green-600');
-                setTimeout(() => {
-                    btn.textContent = originalText;
-                    btn.classList.remove('bg-green-600');
-                }, 2000);
+            navigator.clipboard.writeText(document.getElementById('shareUrl').textContent).then(() => {
+                alert('¡Link copiado!');
             });
         }
 
-        // Reader Mode (vista compartida)
+        // Modo lector
         function enterReaderMode() {
             isReaderMode = true;
             document.body.classList.add('reader-mode');
             document.getElementById('readerControls').classList.remove('hidden');
-            document.getElementById('mainContainer').classList.remove('grid');
-            document.getElementById('editorPanel').style.display = 'none';
-            document.getElementById('previewArea').classList.remove('lg:col-span-8');
-            document.getElementById('previewArea').classList.add('w-full', 'h-screen');
-            document.getElementById('previewControls').style.display = 'none';
-            
-            // Reset book position
-            document.getElementById('bookContainer').style.transform = 'translateX(-25%) scale(0.9)';
         }
 
         function exitReader() {
             isReaderMode = false;
             document.body.classList.remove('reader-mode');
             document.getElementById('readerControls').classList.add('hidden');
-            document.getElementById('mainContainer').classList.add('grid');
-            document.getElementById('editorPanel').style.display = 'block';
-            document.getElementById('previewArea').classList.add('lg:col-span-8');
-            document.getElementById('previewArea').classList.remove('w-full', 'h-screen');
-            document.getElementById('previewControls').style.display = 'flex';
-            document.getElementById('bookContainer').style.transform = '';
         }
 
-        // Load book from URL
+        // Cargar libro compartido
         function loadSharedBook() {
             const params = new URLSearchParams(window.location.search);
             const bookId = params.get('book');
-            const readerMode = params.get('reader');
             
             if (bookId) {
-                const books = JSON.parse(localStorage.getItem('bookcraft_books') || '{}');
-                const book = books[bookId];
-                
-                if (book) {
+                const data = localStorage.getItem('book_' + bookId) || localStorage.getItem(bookId);
+                if (data) {
+                    const book = JSON.parse(data);
                     document.getElementById('bookTitle').value = book.title;
                     document.getElementById('bookAuthor').value = book.author;
                     pages = book.pages;
-                    currentTheme = book.theme || 'classic';
                     currentFont = book.font || 'font-crimson';
                     currentPaperColor = book.paperColor || '#fdfbf7';
+                    coverImages = book.coverImages || { front: null, back: null };
                     
                     document.documentElement.style.setProperty('--page-color', currentPaperColor);
-                    
-                    if (book.coverImages) {
-                        coverImages = book.coverImages;
-                        if (coverImages.front) updateCoverImagePreview('front', coverImages.front);
-                        if (coverImages.back) updateCoverImagePreview('back', coverImages.back);
-                    }
-                    
                     renderBook();
                     
-                    if (readerMode) {
+                    if (params.get('reader')) {
                         setTimeout(enterReaderMode, 100);
-                    } else {
-                        setTimeout(() => {
-                            alert(`📚 "${book.title}" por ${book.author}\n\n¡Bienvenido a este libro compartido!`);
-                        }, 500);
                     }
                 }
             }
         }
 
-        // Initialize
+        // Inicializar
         window.onload = () => {
             renderBook();
             loadSharedBook();
-            
-            document.getElementById('qrModal').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) closeQR();
-            });
+            editPage('left');
         };
 
-        // Keyboard shortcuts
+        // Teclado
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'TEXTAREA') return;
-            
-            if (e.key === 'ArrowRight') nextPage();
-            else if (e.key === 'ArrowLeft') prevPage();
+            if (e.key === 'ArrowRight') nextSpread();
+            else if (e.key === 'ArrowLeft') prevSpread();
         });
     </script>
 </body>
